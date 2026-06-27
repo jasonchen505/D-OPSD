@@ -1,0 +1,38 @@
+\begin{table*}[t]
+\centering
+\vspace{-1.5em}
+\captionof{table}{\textbf{System-level comparison against baseline methods in full-finetuning settings.} The \textbf{best} and \underline{second-best} results on each metric are highlighted in bold and underlined.}
+\vspace{-0.5em}
+\resizebox{1\linewidth}{!}{
+\begin{tabular}{l c c c c c c c}
+\toprule
+{Method} & FID$\downarrow$ & DINO-D$\downarrow$ & LPIPS-D$\downarrow$  & Quality-S$\uparrow$
+& Aesthetic-S$\uparrow$ & GenEval$\uparrow$
+& DPG$\uparrow$ 
+\\
+\arrayrulecolor{black}\midrule
+
+\multicolumn{8}{l}{\textcolor{gray}{\emph{Z-Image-Turbo}}} \\
+Base-Model & \underline{48.6858} & \underline{0.1274} & 0.7036 & \underline{3.7624} & \underline{3.5218} & \textbf{0.7543} & \textbf{84.7645}\\
+Vanilla SFT  & 82.2036 & 0.1896 & 0.6787 & 2.6121 & 2.4852 & {0.1588} & 69.9746\\
+PSO & 88.4343 & 0.1716 & \underline{0.6530} &  2.8653 & 2.6424 & 0.2475 &72.7363\\
+\rowcolor[RGB]{240,230,245}
+\sname\ (ours) & \textbf{40.4938} & \textbf{0.1088} & \textbf{0.6419} & \textbf{3.8438} & \textbf{3.6195} & \underline{0.7170}  & \underline{84.1116} \\
+
+
+
+\arrayrulecolor{black!40}\midrule
+
+\multicolumn{7}{l}{\textcolor{gray}{\emph{FLUX.2-klein }}} \\
+Base Model & \underline{45.2335} & \underline{0.1210} & 0.6894 & \underline{3.7626} & \underline{3.4465} & \textbf{0.8155} & \textbf{85.5624} \\
+Vanilla SFT  & 98.7893 & 0.2565 & 0.6567 & 2.5038 & 2.4121 & 0.1113 &56.2138 \\
+PSO & 82.1438 & 0.2185 & \underline{0.6511} & 2.8066 & 2.5952 & 0.2406 & 63.4174 \\
+\rowcolor[RGB]{240,230,245}
+\sname\ (ours) & \textbf{38.2932} & \textbf{0.0902} & \textbf{0.6476} & \textbf{3.8328} & \textbf{3.5511} & \underline{0.7298}  & \underline{83.8927} \\
+
+
+\arrayrulecolor{black}\bottomrule
+\end{tabular}}
+% \vspace{-0.5em}
+\label{tab:system_compare_full}
+\end{table*}

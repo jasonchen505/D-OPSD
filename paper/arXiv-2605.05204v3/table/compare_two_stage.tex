@@ -1,0 +1,27 @@
+\begin{table*}[t]
+\centering
+\vspace{-1.5em}
+\captionof{table}{\textbf{System-level comparison with two-stage training pipelines.} We compare one-stage D-OPSD with SFT on the few-step model, SFT on the multi-step model, and a two-stage pipeline that applies DMD distillation after multi-step SFT. Experiments are conducted with Z-Image and Z-Image-Turbo. The \textbf{best} and \underline{second-best} results on each metric are highlighted.}
+\vspace{-0.5em}
+\resizebox{1\linewidth}{!}{
+\begin{tabular}{l c c c c c}
+\toprule
+Method & DINO-D$\downarrow$ & Quality-S$\uparrow$ & GenEval$\uparrow$ & Inference NFE$\downarrow$ & Training GPU hours$\downarrow$ \\
+\arrayrulecolor{black}\midrule
+\multicolumn{6}{l}{\textcolor{gray}{\emph{LoRA customization setting}}} \\
+SFT on Z-Image-Turbo & 0.2212 & 2.4236 & - & \textbf{8} & \textbf{5} \\
+SFT on Z-Image & \textbf{0.0547} & \underline{3.3488} & - & 100 & \textbf{5} \\
+SFT on Z-Image + DMD & 0.1024 & 3.3372 & - & \textbf{8} & 5 + 882 \\
+\textbf{\sname (ours)} & \underline{0.0823} & \textbf{3.7965} & - & \textbf{8} & \underline{9} \\
+
+\arrayrulecolor{black!40}\midrule
+\multicolumn{6}{l}{\textcolor{gray}{\emph{Full-finetuning setting}}} \\
+SFT on Z-Image-Turbo & 0.2565 &  2.5038 & 0.1588 & \textbf{8} & \textbf{1066} \\
+SFT on Z-Image & \textbf{0.0843} & \underline{3.3801} & \underline{0.6578} & 100 & \textbf{1066} \\
+SFT on Z-Image + DMD & 0.1094 & 3.3652 & 0.6084 & \textbf{8} & 1066 + 2054 \\
+\textbf{\sname (ours)} & \underline{0.1088} & \textbf{3.8438} & \textbf{0.7170} & \textbf{8} & \underline{1918} \\
+\arrayrulecolor{black}\bottomrule
+\end{tabular}}
+\vspace{-1em}
+\label{tab:system_compare_two_stage}
+\end{table*}

@@ -1,0 +1,42 @@
+\begin{wrapfigure}{r}{0.62\textwidth}
+\vspace{-1em}
+\begin{minipage}{0.62\textwidth}
+\hrule
+\vspace{0.4em}
+\captionof{algorithm}{Training Procedure of \sname}
+\vspace{-0.2em}
+\hrule
+\vspace{0.4em}
+\begin{algorithmic}[1]
+\Require Training pairs $\mathcal{D}=\{(x_0,y)\}$
+\Require Inference schedule $\{t_0,\ldots,t_K\}$ and Solver $\Phi$
+\Require Base model $v_{\phi}$, Student and Teacher model $v_{\theta}$, $v_{\bar{\theta}}$
+
+\State Initialize student weights $\theta \leftarrow \phi$
+\State Initialize teacher weights $\bar{\theta} \leftarrow \phi$
+\While{not converged}   
+    \State Sample a mini-batch $(x_0,y)\sim\mathcal{D}$
+    \State Encode student condition $c_s \gets f_{\mathrm{text}}(y)$
+    \State Encode teacher condition $c_t \gets f_{\mathrm{mm}}(y,x_0)$
+    \State Initialize $x_{t_K}^{s} \sim \mathcal{N}(0,I)$
+     \State Initialize $\mathcal{L}_{\mathrm{\sname}} \gets 0$
+    \For{$k = K,\ldots,1$}
+    \State $u_k^{s} \gets v_{\theta}(x_{t_k}^{s}, t_k, c_s)$
+    \State $u_k^{t} \gets v_{\bar{\theta}}(x_{t_k}^{s}, t_k, c_t)$
+    \State $\mathcal{L}_{\mathrm{\sname}} \gets \mathcal{L}_{\mathrm{\sname}} + \frac{1}{K}\|u_k^{s} - \mathrm{sg}(u_k^{t})\|_2^2$
+    \If{$k > 1$}
+        \State $x_{t_{k-1}}^{s} \gets \mathrm{sg}(\Phi(x_{t_k}^{s}, t_k, t_{k-1}, u_k^{s}))$
+    \EndIf
+    \EndFor
+    \State Update student model $\theta$ by minimizing $\mathcal{L}_{\mathrm{\sname}}$
+    \State Update teacher model $\bar{\theta}$ via EMA
+\EndWhile
+\end{algorithmic}
+\label{alg:method}
+\vspace{0.4em}
+\hrule
+\end{minipage}
+\vspace{-1em}
+\end{wrapfigure}
+
+

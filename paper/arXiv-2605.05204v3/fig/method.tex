@@ -1,0 +1,8 @@
+\begin{figure}[t]
+    \centering
+    \vspace{-1.5em}
+    \includegraphics[width=1\linewidth]{pic/method.pdf} 
+    \caption{\textbf{Method overview.} For each training pair, we first pass the prompt alone and the prompt together with the target image through the encoder to obtain $c_s$ and $c_t$, respectively. We then sample a few-step trajectory using the student branch conditioned on $c_s$. After that, the teacher and student predict velocities on the same trajectory states, and the student is updated by Equation~\ref{eq:main_loss}. After training, the teacher branch is discarded, and inference uses exactly the same few-step text-to-image pipeline as the original step-distilled model.}
+    \vspace{-1em}
+    \label{fig:method}
+\end{figure}

@@ -1,0 +1,372 @@
+\documentclass{article}
+% ready for submission
+%\usepackage{neurips_2026}
+
+
+% to compile a preprint version, e.g., for submission to arXiv, add add the
+% [preprint] option:
+%     \usepackage[preprint]{neurips_2026}
+
+
+% to compile a camera-ready version, add the [final] option, e.g.:
+%     \usepackage[final]{neurips_2026}
+
+
+% to avoid loading the natbib package, add option nonatbib:
+%    \usepackage[nonatbib]{neurips_2026}
+\PassOptionsToPackage{numbers, compress}{natbib}
+
+% \usepackage[preprint]{neurips_2026}
+\usepackage[preprint]{arxiv}
+
+%\usepackage[final]{neurips_2026}
+% Optional math commands from https://github.com/goodfeli/dlbook_notation.
+\input{math_commands.tex}
+
+\usepackage{url}
+
+%citation related
+\usepackage{xspace}
+\usepackage{dsfont}
+\usepackage{afterpage}
+
+% for fancy tables and enumeration 
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{arydshln}
+\usepackage{caption} % captionof for minipage
+\usepackage{multirow} % multirow
+\usepackage{enumitem}
+\usepackage{colortbl} % rowcolor
+\usepackage{bbm}
+\usepackage{algorithm}
+\usepackage{algpseudocode}                  % algorithm formatting
+\usepackage{setspace}                       % pleasant display of algorithm.
+\usepackage{lipsum} % placeholder
+\usepackage{subcaption} % subtable
+\usepackage{xcolor}
+
+% for fig display
+\usepackage{wrapfig}
+\usepackage{pifont}
+
+%math commands
+\usepackage{mathtools} % for coloneqq
+\usepackage{bm} % bm
+\usepackage{soul} % highlight text
+\usepackage{nicefrac}
+\usepackage{csquotes}
+
+% placeholder
+\usepackage{duckuments}
+
+
+% re-order the footnote symbol
+% re-order the footnote symbol (fit for CVPR style)
+\makeatletter
+\newcommand*{\myfnsymbol}[1]{%
+  \ensuremath{%
+    \ifcase#1\or
+      \text{\ding{41}}\or
+      1\or
+      2\or
+      3\or
+      4\or
+      5\or
+      6\or
+      7\else
+      8\fi
+  }%
+}
+\def\@fnsymbol#1{\myfnsymbol{#1}}
+\def\thempfootnote{\myfnsymbol{\c@mpfootnote}}
+\makeatother
+
+
+
+\newcommand{\sname}{D-OPSD\xspace}
+
+\definecolor{cornellred}{rgb}{0.7, 0.11, 0.11}
+\definecolor{cadmiumgreen}{rgb}{0.0, 0.42, 0.24}
+\definecolor{aliceblue}{rgb}{0.91, 0.94, 0.97}
+\definecolor{darkblue}{rgb}{0.83, 0.89, 0.97}
+\definecolor{Red7}{rgb}{0.941, 0.243, 0.243}
+\definecolor{Green7}{RGB}{55, 178, 77}
+\definecolor{Blue9}{rgb}{0.098,0.3,0.9}
+
+\usepackage{pifont}% http://ctan.org/pkg/pifont
+\def\pz{{\phantom{0}}}
+\sethlcolor{aliceblue}
+
+\definecolor{citecolor}{HTML}{2980b9}
+\definecolor{linkcolor}{HTML}{c0392b}
+\definecolor{urlcolor}{RGB}{157,49, 251}
+
+\usepackage[hidelinks,breaklinks=true,colorlinks,citecolor=citecolor,linkcolor=linkcolor,urlcolor=urlcolor]{hyperref}
+
+
+\title{
+
+\sname : On-Policy Self-Distillation for Continuously Tuning Step-Distilled Diffusion Models
+
+}
+
+\author{ 
+\vspace{-39pt}\\
+\hspace{-6mm} \textbf{Dengyang Jiang}$^{1,2}$\hspace{2mm}
+\textbf{Xin Jin}$^{2}$\hspace{2mm} 
+\textbf{Dongyang Liu}$^{4,2}$\hspace{2mm} 
+\textbf{Zanyi Wang}$^{3}$\hspace{2mm} 
+\textbf{Mingzhe Zheng}$^1$ \hspace{2mm}
+\textbf{Ruoyi Du}$^2$ \\ [0.5mm]
+\hspace{-6mm} \textbf{Xiangpeng Yang}$^2$\hspace{2mm}
+\textbf{Qilong Wu}$^2$ \hspace{2mm}
+\textbf{Zhen Li}$^2$\hspace{2mm}
+\textbf{Peng Gao}$^2$\thanks{Corresponding authors} \hspace{2mm}
+\textbf{Harry Yang}$^1$\textsuperscript{\ding{41}} \hspace{2mm} 
+\textbf{Steven C.H. Hoi}$^2$\\ [1mm]
+\hspace{-8mm} $^1$The Hong Kong University of Science and Technology \hspace{1mm} $^2$Z-Image Team, Alibaba Group \\[0.5mm]
+\hspace{-6mm}$^3$University of California, San Diego  \hspace{3mm} $^4$The Chinese University of Hong Kong\\[1mm]
+ \hspace{-4mm} \url{https://vvvvvjdy.github.io/d-opsd}
+ }
+
+
+
+\begin{document}
+
+
+\maketitle
+
+
+\begin{abstract}
+The landscape of high-performance image generation models is currently shifting from the inefficient multi-step ones to the efficient few-step counterparts (e.g, Z-Image-Turbo and FLUX.2-klein). However, these models present significant challenges for direct continuous supervised fine-tuning. For example, applying the commonly used fine-tuning technique would compromise their inherent few-step inference capability. To address this, we propose \textbf{\sname}, a novel training paradigm for step-distilled diffusion models that enables on-policy learning during supervised fine-tuning. We first find that the modern diffusion models, where the LLM/VLM serves as the encoder, can inherit its encoder's in-context capabilities. This enables us to formulate the training as an on-policy self-distillation process. Specifically, during training, we make the model act as both the teacher and the student with different contexts, where the student is conditioned only on the text feature, while the teacher is conditioned on the multimodal feature of both the text prompt and the target image. Training minimizes the two predicted distributions over the student's own roll-outs. By optimizing on the model's own trajectory and under its own supervision, \sname enables the model to learn new concepts, styles, etc., without sacrificing the original few-step capacity.
+\end{abstract}
+
+
+
+
+
+
+\section{Introduction}
+\label{sec:intro}
+Recent years have seen significant progress in text-to-image (T2I) generation, with models advancing from synthesizing rudimentary textures to producing images that exhibit strong adherence to semantic descriptions~\cite{z-image,flux-1,flux-2,sd3,qwenimage,hunyuanimage,seedream4,nanopro,gptimage-1}. However, the sampling process typically requires numerous iterative denoising steps~\cite{ddim,ddpm,flow-matching}, leading to substantial latency and computational cost in practice. To address this, researchers have developed various step-distillation techniques~\cite{lcm,dmd,diff-instruct,dmd2,piflow} that substantially reduce the number of function evaluations (NFEs). Furthermore, recent advances in distillation methodology~\cite{ddmd,dmdr,dmd2,twinflow,tdmr1} have enabled state-of-the-art open-source few-step diffusion models to surpass their multi-step predecessors not only in sampling efficiency but also in generated image quality. As a result, such few-step models are increasingly adopted in practical production settings.
+
+Despite these advances, how to continually finetune these step-distilled diffusion models remains unclear. A straightforward solution is to apply the standard supervised fine-tuning objective used in the multi-step counterpart~\cite{flow-matching,rectified-flow}, i.e., feeding a noised target image into the model and supervising it with the corresponding flow-matching target.\footnote{In this paper, we mainly discuss flow-matching models, as they are currently the default choice in the field.} However, this training signal is defined on externally induced states of the target image that belong to an offline data distribution, rather than on the states actually visited by the model's own few-step sampler. For step-distilled models, whose generation quality relies on a small number of carefully distilled denoising updates, such a mismatch can easily perturb the learned few-step dynamics and degrade inference quality. This effect is also borne out empirically: across our experiments, and echoed by community reports, standard SFT often compromises the model’s original distilled few-step ability to generate high-quality images. Online Reinforcement learning (RL), in contrast, would not impair the few-step capabilities when used as the training algorithm for the model~\cite{dmdr,diffinstruct++}. This is because it optimizes the model on samples generated by the current model and derives the learning signal on the same sampled trajectory. However, it requires a well-designed reward function~\cite{refl,flowgrpo,dancegrpo,diffusionnft,hpsv2,clipscore,pickscore},
+which is not feasible for most secondary developers in the community, as they usually have only the image-text pairs to customize concepts. 
+
+ Thus, we assume that a suitable continuous-tuning strategy should be a combination of the two: it should update the model on its own roll-outs, and it should incorporate supervision from paired image-text data on those same visited states. A natural candidate is on-policy self-distillation (OPSD), which has recently been studied in autoregressive large language models (LLMs)~\cite{sdft,sdrlvr,opsd,sd-zero,pid}. OPSD retains the appeal of on-policy learning while avoiding explicit reward design: the model samples from its current policy as a student, while a stronger teacher distribution is obtained by conditioning the same model on richer in-context information~\cite{chain-of-thought,gpt3}. This perspective is particularly appealing in our setting because the target image in each training pair naturally provides the supervision. However, directly transferring the idea of OPSD to diffusion models is nontrivial. In text generation with LLMs, the  context can simply be appended to the input sequence. In diffusion models, by contrast, directly feeding the target image into the denoising process would alter the trajectory itself, reducing the formulation back to the standard off-policy SFT regime. The key challenge is therefore: \textit{how can target-image information be introduced as stronger context while keeping the student's few-step roll-out unchanged?}
+
+\input{fig/zero_incontext_z}
+
+We address this challenge by proposing \textbf{\sname}. Unlike earlier T2I diffusion models that used T5~\cite{t5} or CLIP~\cite{clip} as the encoder~\cite{sdxl,flux-1,sd3}, current state-of-the-art diffusion models increasingly adopt LLM/VLM backbones~\cite{qwen2vl,qwen3} as their encoders~\cite{flux-2,z-image,qwenimage}. This raises a natural question: can the subsequent diffusion model inherit the encoder's in-context capability? As shown in Figure~\ref{fig:motivation}, we find that the answer is yes. When replacing text-only features with multimodal features extracted from both the text prompt and the target image, the diffusion model can already generate variations that preserve the target concept or style (see gen w/text+img), even without any additional training. This emergent behavior enables us to instantiate OPSD in diffusion models. Specifically, during training, we assign the same model two roles: a student conditioned only on the text feature, and a teacher conditioned on the multimodal feature of the text prompt and the target image. We then distill the teacher's predictions into the student along the student's own roll-outs, yielding a one-stage on-policy framework that injects target-image information without requiring external modules or reward design.
+
+We evaluate \sname in the settings of both LoRA training on small customized dataset and full fine-tuning on larger dataset, the results show that our  method enables the model to acquire new knowledge (e.g, specific concept, style) from the target image-text pair while preserving its original few-step inference capability. Furthermore, rather than learning via overfitting to the training pair, the acquired knowledge with our method demonstrates strong generalization across unseen prompts (e.g, generating training concepts in different scenarios). These results suggest promising prospects for the continual learning of step-distilled diffusion models.
+
+
+In summary, our main contributions are as follows:
+\vspace{-0.07in}
+\begin{itemize}[leftmargin=*,itemsep=0mm]	
+		\item We identify an emergent property of modern text-to-image diffusion models with LLM/VLM encoders and utilize this property to the continuous tuning of the step-distilled diffusion model.
+		\item We propose \sname, a novel diffusion model on-policy self-distillation framework. By assigning the same model two roles with different contexts, \sname enables supervised tuning on the student's own roll-outs without requiring any external reward function or extra modules.
+		\item We validate \sname in different settings. The results show that our method enables the model to learn new concepts, styles, and domain preferences while preserving its original few-step inference capability and previous knowledge.
+\end{itemize}
+
+
+
+\section{Method}
+\subsection{Background}
+
+In this study, our goal is to continually tune a step-distilled diffusion model on  image-text pairs while preserving its original few-step inference capability. As discussed in Section~\ref{sec:intro}, this is difficult for conventional fine-tuning. Vanilla SFT optimizes the model on noised target images rather than on the states visited by its own sampler, and the supervision is provided by an external target velocity that is unavailable at inference time~\cite{flow-matching,rectified-flow}. Such a train test mismatch may make the model acquire new concepts or styles at the cost of distorting the previously distilled few-step generation distribution (distribution shift). Online RL-style methods are more compatible with this setting because they optimize the model on its own roll-outs and derive supervision from the same on-policy samples~\cite{flowgrpo,dancegrpo,refl}, but they rely on carefully designed reward functions or preference signals~\cite{hpsv2,pickscore}, which are typically unavailable in practical customization scenarios. We address this gap by constructing an on-policy self-distillation framework for diffusion models, which uses only paired image-text data and does not require any external reward.
+
+\subsection{\sname}
+
+\paragraph{OPSD in LLMs and our solution for implication in diffusion models.}
+On-policy self-distillation (OPSD) is first proposed in language models with a simple idea: the same model can act as both a student and a teacher under different contexts. Given an input query $q$, let $r$ denote additional in-context information, such as demonstrations, intermediate reasoning, or the ground-truth response~\cite{opsd,sdft,sd-zero,opsdc,pid}. The student predicts under the weaker context $q$, while the teacher predicts under the stronger context $(q,r)$. Let $\pi_\theta(\cdot \mid q)$ denote the student distribution and $\pi_{\bar{\theta}}(\cdot \mid q,r)$ the teacher distribution. OPSD optimizes the student on its own sampled outputs $\hat{o} \sim \pi_\theta(\cdot \mid q)$,
+and minimizes a divergence between the teacher and student predictions on that on-policy sample:
+\begin{equation}
+\mathcal{L}_{\mathrm{OPSD}}^{\mathrm{LLM}}
+=
+\mathbb{E}_{\hat{o} \sim \pi_\theta(\cdot \mid q)}
+\left[
+D\!\left(
+\pi_{\bar{\theta}}(\cdot \mid q,r),\,
+\pi_\theta(\cdot \mid q)
+\right)
+\right].
+\label{eq:llm_opsd}
+\end{equation}
+This formulation inherits two key properties of on-policy learning: it updates the model on samples produced by the current policy, and the supervision is computed under the same sampled trajectory instead of being borrowed from an external offline distribution.
+
+The challenge in transferring this training paradigm to diffusion models lies in how to construct a stronger context. In LLMs, the extra information $r$ can be natively appended to the input sequence~\cite{chain-of-thought,gpt3}. In diffusion models, however, the desired supervision is an image, and one cannot simply insert the target image into the denoising trajectory in the same way without returning to the standard off-policy SFT setting (e.g, Once the noisy target image is fed directly into the model like traditional training does, the sampling trajectory is disrupted, reducing the process to a supervision paradigm analogous to teacher forcing in large language models~\cite{gpt,gpt2,s2s}.). This challenge suggests that the stronger context in diffusion models needs to be introduced through a representation that enriches the model's conditioning space while leaving the student's roll-outs unchanged. In other words, to make OPSD applicable to diffusion models, we need a mechanism that incorporates target-image information without replacing the student's own sampled states. 
+
+We solve this by utilizing the property of modern diffusion models. As we analyse in Section~\ref{sec:intro} and Figure~\ref{fig:motivation}, current SOTA few-step models often adopt LLM/VLM backbones as their encoders and we find that the subsequent diffusion model can inherit the encoder's in-context capability: when conditioned on the multimodal feature extracted from both the text prompt and the target image, the model can already produce variations that preserve the target concept or style, even without additional training. This observation allows us to instantiate OPSD in diffusion models by treating the target image as in-context supervision, rather than as a direct denoising target.
+
+\input{fig/method}
+
+\paragraph{Formulating OPSD for diffusion models.}
+The overall framework and pseudocode of our method \sname can be seen in Figure~\ref{fig:method} and Algorithm~\ref{alg:method}.
+Specifically, we consider the model parameterized by $\theta$, whose velocity field is denoted by $v_\theta(x_t, t, c)$, where $x_t$ is the latent state at time $t \in [0,1]$ and $c$ is the condition feature. During inference, the model defines an ODE trajectory:
+\begin{equation}
+\frac{d x_t}{d t} = v_\theta(x_t, t, c),
+\label{eq:flow_ode}
+\end{equation}
+which is solved with a small number of time steps by the few-step sampler (e.g, 4 or 8). Let $1 = t_K > t_{K-1} > \cdots > t_0 = 0$ denote the inference schedule. Starting from Gaussian noise $x_{t_K}^{s} \sim \mathcal{N}(0,I)$, the student roll-outs is generated by:
+\begin{equation}
+x_{t_{k-1}}^{s}
+=
+\Phi\!\left(
+x_{t_k}^{s}, t_k, t_{k-1},
+v_\theta(\cdot,\cdot,c_s)
+\right),
+\quad k=K,\ldots,1,
+\label{eq:student_rollout}
+\end{equation}
+where $\Phi$ denotes the same few-step solver used at test time, and $c_s$ is the student condition.
+
+For each training pair $(x_0, y)$, we construct two conditions from the same encoder:
+\begin{equation}
+c_s = f_{\mathrm{text}}(y), \qquad
+c_t = f_{\mathrm{mm}}(y, x_0),
+\label{eq:conditions}
+\end{equation}
+where $f_{\mathrm{text}}$ encodes only the text prompt and $f_{\mathrm{mm}}$ encodes the multimodal context consisting of the text prompt and the target image. The student is conditioned only on $c_s$, so its inference pathway is exactly the original text-to-image generation process. The teacher is conditioned on $c_t$, which provides additional information about the target concept, style, or preference to be learned.
+
+Given the on-policy trajectory $\{x_{t_k}^{s}\}_{k=1}^{K}$, we evaluate both branches on the same visited states:
+\begin{align}
+u_k^{s} = v_\theta(x_{t_k}^{s}, t_k, c_s), \quad
+u_k^{t} = v_{\bar{\theta}}(x_{t_k}^{s}, t_k, c_t),
+\end{align}
+where $\bar{\theta}$ denotes the teacher parameters. We then train the student to match the teacher's velocity prediction by minimizing:
+\begin{equation}
+\mathcal{L}_{\mathrm{\sname}}
+=
+\mathbb{E}_{(x_0,y)}
+\left[
+\frac{1}{K}
+\sum_{k=1}^{K}
+\left\|
+u_k^{s} - \mathrm{sg}(u_k^{t})
+\right\|_2^2
+\right],
+\label{eq:main_loss}
+\end{equation}
+where $\mathrm{sg}(\cdot)$ denotes stop-gradient operation. In this way, the student is optimized on its own roll-outs states, while the teacher provides a stronger supervision signal through multimodal context.
+
+
+
+Note that Equation~\ref{eq:main_loss} can be viewed as the diffusion counterpart of Equation~\ref{eq:llm_opsd}. At a high level, the analogy is straightforward: the student's sampled response in LLMs corresponds here to the student's denoising trajectory, and the teacher's stronger prediction under a richer context is realized as a stronger conditional denoising field. The main difference lies in the output space of the model. Autoregressive LLMs produce a discrete token distribution~\cite{gpt,llama}, so the teacher-student alignment can be written directly as a divergence between vocabulary distributions~\cite{opsd,sdft}. Flow-matching diffusion models, by contrast, do not expose such a discrete predictive distribution at each step. Instead, they parameterize the denoising dynamics through a conditional velocity field, whose predictions determine the evolution of the sample trajectory~\cite{flow-matching,rectified-flow,sde}. For this reason, we instantiate the teacher-student alignment in Eq.~\ref{eq:main_loss} as a mean-squared error between velocity predictions on the same on-policy states. Although this objective is not a token-level KL divergence~\cite{kl-d}, it serves the same role in our setting: it pulls the student's conditional generation dynamics toward those of the teacher, thereby aligning the induced trajectory distribution under a stronger multimodal context. The underlying principle therefore remains unchanged: the model learns from its own trajectory under a stronger self-generated supervision signal.
+
+
+\input{table/alg}
+
+
+\paragraph{Discussion on why \sname preserves few-step capability.}
+Compared with vanilla SFT, our method does not force the model to fit states induced by the target image that never appear under its own few-step sample trajectory. Instead, both the optimization states and the supervision signal are defined on the student's actual roll-outs, which substantially reduces the mismatch between training and inference. This distinction is particularly important for step-distilled diffusion models, where even small perturbations to the learned few-step dynamics can directly harm generation quality. As a result, \sname provides an on-policy supervised training paradigm for step-distilled diffusion models, enabling them to learn new concepts, styles, or domain preferences from paired image-text data while preserving the original few-step sampling behavior. More discussion and comparison of different training paradigms are provided in Appendix~\ref{appen:method_diff}.
+
+
+
+
+
+\input{table/lora_main}
+
+
+\section{Experiment}
+\subsection{Experimental Setup}
+\noindent{\textbf{Implementation.}}
+We use Z-Image-Turbo 6B~\cite{z-image} and  FLUX.2-klein 4B~\cite{flux-2} as our baseline model to conduct experiment.  Detailed experimental implementation, including hyperparameter settings, GPU resources, and other training configs, is provided in Appendix~\ref{appen:imp_detail}.
+
+\textbf{Evaluation.}
+We use the same inference settings as the original step-distilled model across all methods. We choose to report DINO distance (DINO-D)~\cite{dino}, LPIPS distance (LPIPS-D)~\cite{lpipsscore},  Fr\'echet Inception Distance (FID~\citep{fid}) for testing whether the model can learn from the target images, VLM's judgment of subject or style consistency (VLM-J), CLIP Score (CLIP-S)~\cite{clipscore} for testing whether the model can generalize with the learned new knowledge, the Quality Score (Quality-S) and Aesthetic Score (Aesthetic-S) from the reward model for testing whether the model maintain its few-step sampling capacity, as well as GenEval~\cite{geneval} and DPG~\cite{dpg} score to test whether the model retain its previous knowledge. We also provide a user study for evaluation. Detailed explanation of how the evaluation set is constructed and how each metric is obtained  are in  Appendix~\ref{appen:eval_metric}.
+
+
+
+
+\textbf{Methods for comparison.}
+We compare with several representative baseline methods: (a). directly training with vanilla flow-matching loss~\cite{flow-matching} (Vanilla SFT). (b).  training on the original multi-step model then adding LoRA on the step-distilled model (SFT + LoRA on distilled). (c). Dreambooth style training~\cite{dreambooth} (Dreambooth). (d). PSO training~\cite{pso} (PSO). Note that we do not show the results of two-stage training strategies, such as first performing supervised fine-tuning on a multi-step model and then applying step distillation. One practical reason is that,  the exact distillation recipe, including key hyperparameter configurations, is not publicly available for the base model we use. Reproducing such pipelines would therefore require substantial implementation assumptions and could introduce unfairness into the comparison. However, we still provide a comparison with a two-stage variant that uses the open-source DMD method in the Appendix~\ref{appen:compare_twostage} for reference.
+
+
+
+
+\subsection{Main Results}
+
+\textbf{\sname for LoRA training on small customized dataset.} We first evaluate \sname in the setting of LoRA training on small customized datasets. In this setting, the goal is to learn a new concept from only a few image–text pairs (e.g., 4 examples) while still being able to generalize beyond the training set. We conduct training and evaluation on the DreamBooth dataset~\cite{dreambooth} together with a small amount of stylized data.
+As shown in Table~\ref{tab:system_compare_lora}, our method substantially outperforms  SFT style training on DINO-D, LPIPS-D, and VLM-J. Moreover, as illustrated in Figure~\ref{fig:lora_compare}, after training, our method can generalize the newly learned concept beyond the training distribution, e.g., generating the learned object in novel scene  that do not appear in the training data, while preserving the original model’s ability to produce high-quality images with a small number of inference steps. In contrast, other baselines such as SFT and DreamBooth training lose the ability to generate high-quality images under the few-step inference setting, as reflected by the large drops in Quality-S and Aesthetic-S in  Table~\ref{tab:system_compare_lora}, as well as the blurry images shown in the Figure~\ref{fig:lora_compare}. PSO, on the other hand, tends to overfit the training set: although it can capture the target concept, its ability to follow novel instructions degrades substantially, as indicated by the decline in CLIP-S and its failure to generate scenes beyond those in the training data.
+
+\input{table/full_main}
+\input{fig/lora_compare}
+\input{fig/full_compare}
+\input{fig/user_study}
+
+\textbf{\sname for full finetuning on larger scale dataset.} We next evaluate \sname in the setting of full finetuning on larger scale dataset. In this setting, the goal is to test whether by fine-tuning, the model can be biased towards a certain preference or domain (in our experiment, it is ``anime" domain), and  suffer from catastrophic forgetting of previously learned knowledge. We conduct training and evaluation on the high-quality anime dataset. 
+As shown in Table~\ref{tab:system_compare_full}, our method substantially outperforms both the base model and other training methods on FID, DINO-D, and LPIPS-D, suggesting the output of the model after finetuning is more likely to be closer to the target distribution. Meanwhile, our method is still able to adapt to the new distribution while retaining the model’s original knowledge as well as few-step inference ability. This can be observed from the GenEval and DPG results in the Table~\ref{tab:system_compare_full} and Figure~\ref{fig:full_compare}, where our method shows no catastrophic degradation after fine-tuning. Although there is a slight drop in benchmark score compared with the base model, we believe this reflects a trade-off introduced by adapting the model to a new distribution whose domain differs from those emphasized by the benchmarks. In contrast, both SFT and PSO fail to simultaneously adapt to the new domain and preserve the model’s few-step inference capability in the full-finetuning on large-scale dataset setting. This is evident from the sharp declines across multiple metrics in Table~\ref{tab:system_compare_full}, as well as the blurry generated images shown in Figure~\ref{fig:full_compare}.
+
+We also report user study results in Figure~\ref{fig:user_comp_all}.  \sname is preferred over PSO, Vanilla SFT, and even the base model across all three aspects: image quality, aesthetics, and prompt following. The preference margin is particularly large against SFT, indicating that our method better preserves the original few-step generation quality during continual tuning. Notably, \sname also largely outperforms the base model in prompt following, suggesting that the learned target-domain knowledge improves performance without sacrificing overall generation quality.
+
+
+
+
+
+
+
+\subsection{Ablation Study}
+
+\textbf{Effect of on-policy self-distillation.} Our method consists of two key components: on-policy sampling and on-policy distillation. To elucidate the role of each component, we conduct four groups of ablation studies in isolation: (1) SFT from target images, which is identical to the vanilla training setting with flow-matching loss.
+(2) SFT from teacher samples, where we replace the target images with samples generated by conditioning on multimodal features extracted from the target image and the text prompt, and use these generated samples as the new targets for SFT. (3) Off-policy distillation, where the student model is trained to align with the teacher’s outputs on a fixed dataset. (4) On-policy distillation, which corresponds to our proposed method.
+As shown in the two left plots of Figure~\ref{fig:ablation}, vanilla SFT with the flow-matching loss gradually impairs the model’s ability to generate high-quality images with few steps, as reflected by the progressive decline in the Quality Score. Self-distillation-based schemes effectively mitigate this issue. Compared with the off-policy distillation variant, our method achieves the fastest training convergence, as evidenced by the highest DINO similarity to the target images, while simultaneously maintaining the best generation quality.
+
+
+
+\input{fig/ablation}
+
+\textbf{Construction of the teacher model.} 
+As our method is a self-distillation framework, we study several way to build the teacher model. First, we find that using the frozen base model as the teacher yields stable training and effective results. We then study the commonly used EMA operations~\cite{ema}, like other self-distillation works~\cite{sra,dino,ibot}, we also find that it requires a large momentum coefficient to stabilize training; for example, directly using the student copy leads to training collapse. In our experiment, using the EMA teacher with the
+momentum coefficient 0.9999 leads to the best results, we assume that it is because this can not only extremely smooth the
+high-variance alignment target to make training stable, but also tracks the student’s progress for better distillation.
+
+
+
+
+\section{Discussion on Limitations and Future Works}
+
+\textbf{Computation cost.} Like other on-policy distillation method~\cite{opsd,sdft,opd}, our method also need an on-policy roll-outs of student and a teacher inference during training, which results in roughly 4$\times$ computational cost in FLOPs and 2$\times$ training time per iteration compared to vanilla SFT. However, in our task, continually tuning of few-step diffusion models, we consider this cost acceptable. This is because SFT would degrade the model’s few-step generation capability; when the computational cost of the re-distillation stage is taken into account, our method is in fact more resource efficient.
+
+
+\input{fig/failure_case}
+
+\textbf{Requirements for teacher capability.} The success of \sname is contingent upon the base model's in-context  abilities. In specific, as shown in Figure~\ref{fig:failure_case}, even when conditioned on the multimodal feature of target image and the text prompt, the subsequent diffusion model still can not generate the meaningful supervision signals, the training would fail. 
+
+
+
+\textbf{Future Works.} In this work, we introduce on-policy self-distillation to image generation and show that it is a promising paradigm for continuously training step-distilled diffusion models. Building on this framework, several directions merit further study. First, an important open question is how to construct richer teacher-side context (conditioning). One possibility is to incorporate stronger conditional signals from image editing models~\cite{nanopro,flowedit,flux-kontext} or video generation models~\cite{wan,ltx2,seedance2}. Second, how to leverage other training target in \sname, for example by combining our framework with additional training constraints~\cite{soar,sra}. Third, it is worth exploring whether multi-expert OPD~\cite{deepseekv4,copd} can be introduced into the post-training stage of diffusion models based on \sname loss. A possible strategy is to first train domain-specific experts using RL or SFT, and then distill these experts back into a single base model within our framework. More broadly, We hope our study provide useful insights for future research on post-training and continuous adaptation in diffusion-based generation.
+
+
+
+
+\section{Related Work}
+We highlight key related studies here and defer discussion of the others to Appendix~\ref{appen:related}.
+
+\textbf{Step-distilled diffusion models.}  
+To accelerate diffusion model inference for enhancing productivity, various timestep distillation methods have been proposed to compress the original model into a generator capable of few-step sampling~\cite{dmd,lcm,add,diff-instruct,kdgen,tdm}. This is typically achieved either by distilling the trajectory~\cite{lcm,hypersd,rcm,piflow} or from the distribution~\cite{dmd,dmd2,dmdr,twinflow,ladd,add,dmdx}. Although a significant effort has been made to ensure the quality of the generated contents while reducing the number of inference steps, continual fine-tuning on these distilled models still faces the challenge of how to preserve their few-step inference capability when learning new things. In this work, we solve this by utilizing the in-context capacity of the diffusion model's encoders to develop an on-policy self-distillation framework that enables the continuous learning of the model under its own supervision, without sacrificing its original few-step inference capability.
+
+\textbf{On-policy self-distillation.}  In the field of large language models,  on-policy distillation is proposed to mitigate the train-test mismatch issues caused by off-policy SFT or knowledge distillation~\cite{opd,survey-opd,opd-tml,Veto}. However, it still requires a stronger external teacher model for guidance. Therefore, on-policy self-distillation is proposed, which enables the model itself to act as a teacher by leveraging its own in-context capabilities within the pre-existing context (e.g, demonstration, answer)~\cite{opsd,opcd,sdft,opsdc,sdrlvr,sd-zero,pid}. Unlike these works, which focused on text generation with autoregressive large language models,  our approach shows how to utilize on-policy self-distillation in image generation for continuously training step-distilled diffusion models.
+
+
+\section{Conclusion}
+In this work, we present \sname, an on-policy self-distillation framework for continually tuning step-distilled diffusion models. Our method builds on the observation that modern diffusion models with LLM/VLM encoders exhibit an emergent in-context capability, enabling the same model to serve as a student under text-only conditioning and as a teacher under stronger multimodal conditioning. By distilling the teacher's predictions along the student's own few-step roll-outs, \sname enables supervised adaptation without external rewards or auxiliary training stages. Experiments on both LoRA adaptation and full fine-tuning show that our method learns new concepts, styles, and domain preferences while preserving few-step generation quality and prior knowledge.
+
+
+\input{ack}
+
+
+\clearpage
+\appendix
+\input{appendix}
+
+
+% \clearpage
+\bibliographystyle{splncs04}
+\bibliography{main}
+
+
+
+\end{document}

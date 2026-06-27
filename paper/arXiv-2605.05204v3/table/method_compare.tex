@@ -1,0 +1,22 @@
+\begin{table*}[h]
+\centering
+\captionof{table}{Comparison of different training paradigms regarding the source of the supervision signal, the learning paradigm (whether its in an on-policy way), the necessity of an auxiliary reward model, and the consistency between training-time inference-time state.}
+\vspace{-0.2em}
+\resizebox{1\linewidth}{!}{
+\begin{tabular}{l c  c c c}
+\toprule
+{Method}  & Supervision Signal & On-Policy &  Reward Model &Train-Inference Match\\
+\\
+\arrayrulecolor{black}\midrule
+{SFT} & GT velocity & $\times$ &$\times$ & $\times$\\
+{RL-offline (e.g, Diffusion-DPO~\cite{diffusiondpo}, PSO~\cite{pso})} & GT velocity pairs $(+/-)$ &$\times$ &$\times$ & $\times$
+\\
+{RL-online (e.g, ReFL~\cite{refl}, flow-grpo~\cite{flowgrpo}} & reward function  & $\checkmark$  & $\checkmark$ & $\checkmark$\\
+\rowcolor[RGB]{240,230,245}
+{\sname (ours)} & self-distilled velocity & $\checkmark$ &$\times$ & $\checkmark$
+ \\
+\arrayrulecolor{black}\bottomrule
+\end{tabular}}
+\vspace{-0.5em}
+\label{tab:comapre_method}
+\end{table*}
